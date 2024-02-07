@@ -1,13 +1,18 @@
 CC = gcc
 CFLAGS = -Wall -Werror -Wextra
 
-rebuild: clean build test
+rebuild: clean clang build test
 
 all:
 	rebuild
 
 build:
 	$(CC) $(CFLAGS) s21_grep.c -o s21_grep
+
+clang:
+	cd ..
+	clang-format -i *.?
+	cd grep
 
 test:
 	python3 test.py
