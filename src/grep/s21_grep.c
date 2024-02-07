@@ -3,9 +3,12 @@
 int main(int argc, char **argv) {
   options arg = {0};
 
+  if (argc > 2) {
   parser(argc, argv, &arg);
 
-  output(arg, argc, argv);
+  output(&arg, argc, argv);
+  }
+  else printf("usage: s21_grep [-cefhilnosv] [-e pattern] [-f file] [pattern] [file ...]\n");
 
   exit(0);
 }
@@ -102,8 +105,10 @@ void flag_f(options *arg, char *path) {
 void add_pattern(options *arg, char *pattern) {
   if (arg->pattern != 0)
     strcat(arg->pattern, "|");
-  else
+  else {
     arg->pattern = malloc(sizeof(char));
+    arg->mal = 1;
+  }
   strcat(arg->pattern, pattern);
 }
 
@@ -147,7 +152,6 @@ void progressFile(options arg, char *path, regex_t *reg) {
           !(strcmp(arg.pattern, ".") == 0 && line[0] == '\n'))
         output_line(line, read, &flag_last_char);
     }
-
     read = getline(&line, &memlen, f);
     len_count++;
   }
@@ -166,16 +170,18 @@ void progressFile(options arg, char *path, regex_t *reg) {
   fclose(f);
 }
 
-void output(options arg, int argc, char **argv) {
+void output(options *arg, int argc, char **argv) {
   regex_t re;
-  int error = regcomp(&re, arg.pattern, REG_EXTENDED | arg.regex_flag);
+  int error = regcomp(&re, arg->pattern, REG_EXTENDED | arg->regex_flag);
   if (error) {
     printf("Error");
   }
-  if (argc - optind != 1) arg.too_files = 1;
+  if (argc - optind != 1) arg->too_files = 1;
   for (int i = optind; i < argc; i++) {
-    progressFile(arg, argv[i], &re);
+    progressFile(*arg, argv[i], &re);
   }
+
+  regfree(&re);
 }
 
 void output_line(char *line, int n, int *flag_last_char) {

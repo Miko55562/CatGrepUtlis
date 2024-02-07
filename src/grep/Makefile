@@ -10,9 +10,7 @@ build:
 	$(CC) $(CFLAGS) s21_grep.c -o s21_grep
 
 clang:
-	cd ..
 	clang-format -i *.?
-	cd grep
 
 test:
 	python3 test.py
