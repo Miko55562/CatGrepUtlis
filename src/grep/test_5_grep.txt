@@ -14,7 +14,6 @@ int main() {
     return 0;
 }
 
-// Функция идентификации флага в формате GNU
 char get_gnu(const char *argv) {
     char flag[][20] = {
         "--number-nonblank",

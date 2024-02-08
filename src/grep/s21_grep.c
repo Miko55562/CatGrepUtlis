@@ -4,11 +4,13 @@ int main(int argc, char **argv) {
   options arg = {0};
 
   if (argc > 2) {
-  parser(argc, argv, &arg);
+    parser(argc, argv, &arg);
 
-  output(&arg, argc, argv);
-  }
-  else printf("usage: s21_grep [-cefhilnosv] [-e pattern] [-f file] [pattern] [file ...]\n");
+    output(&arg, argc, argv);
+  } else
+    printf(
+        "usage: s21_grep [-cefhilnosv] [-e pattern] [-f file] [pattern] [file "
+        "...]\n");
 
   exit(0);
 }
@@ -103,11 +105,15 @@ void flag_f(options *arg, char *path) {
 }
 
 void add_pattern(options *arg, char *pattern) {
+  if (strcmp(pattern, ".") == 0) {
+    arg->pattern = ".";
+    arg->dot = 1;
+  }
+  if (arg->dot == 1) return;
   if (arg->pattern != 0)
     strcat(arg->pattern, "|");
   else {
     arg->pattern = malloc(sizeof(char));
-    arg->mal = 1;
   }
   strcat(arg->pattern, pattern);
 }
@@ -129,28 +135,33 @@ void progressFile(options arg, char *path, regex_t *reg) {
   while (read != -1) {
     int result = regexec(reg, line, 0, NULL, 0);
 
-    if (!arg.c && !arg.l && !arg.h && arg.v && line[0] == '\n')
-      printf("%s:", path);
-    if (arg.v && strcmp(arg.pattern, ".") == 0 && line[0] == '\n') {
+    if (!arg.c && !arg.l) {
+      if (!arg.h && arg.v && line[0] == '\n') printf("%s:", path);
+    }
+
+    if (arg.v && arg.dot && line[0] == '\n') {
       count++;
-      if (arg.n && !arg.l && !arg.c) printf("%d:", len_count);
-      if (!arg.c && !arg.l && line[0] == '\n')
-        output_line(line, read, &flag_last_char);
+      if (!arg.c && !arg.l) {
+        if (arg.n) printf("%d:", len_count);
+        if (line[0] == '\n') output_line(line, read, &flag_last_char);
+      }
     }
 
     if ((result == 0 && !arg.v) || (arg.v && result != 0)) {
-      if (!arg.c && !arg.l && !arg.h && line[0] != '\n') printf("%s:", path);
-      if (strcmp(arg.pattern, ".") == 0 && line[0] != '\n') count++;
-      if (!(strcmp(arg.pattern, ".") == 0)) count++;
+      if (!arg.dot)
+        count++;
+      else if (line[0] != '\n')
+        count++;
+
       if (!arg.c && !arg.l) {
-        if (arg.n && !(strcmp(arg.pattern, ".") == 0)) printf("%d:", len_count);
-        if (arg.n && strcmp(arg.pattern, ".") == 0 && line[0] != '\n')
-          printf("%d:", len_count);
+        if (!arg.h && line[0] != '\n') printf("%s:", path);
+        if (arg.n && !(arg.dot)) printf("%d:", len_count);
+        if (arg.n && arg.dot && line[0] != '\n') printf("%d:", len_count);
+        if (!arg.v && arg.o)
+          print_match(arg, reg, line);
+        else if (!(arg.dot && line[0] == '\n'))
+          output_line(line, read, &flag_last_char);
       }
-      if (!arg.v && !arg.c && !arg.l && arg.o) print_match(arg, reg, line);
-      if (!arg.c && !arg.l && !(!arg.v && arg.o) &&
-          !(strcmp(arg.pattern, ".") == 0 && line[0] == '\n'))
-        output_line(line, read, &flag_last_char);
     }
     read = getline(&line, &memlen, f);
     len_count++;
@@ -203,10 +214,9 @@ void print_match(options arg, regex_t *reg, char *line) {
     if (result != 0) break;
 
     for (int i = match.rm_so; i < match.rm_eo; i++) {
-      if (strcmp(arg.pattern, ".") != 0 || line[offset + i] != '\n')
-        putchar(line[offset + i]);
+      if (!arg.dot || line[offset + i] != '\n') putchar(line[offset + i]);
     }
-    if (strcmp(arg.pattern, ".") != 0 || line[offset] != '\n') putchar('\n');
+    if (!arg.dot || line[offset] != '\n') putchar('\n');
     offset += match.rm_eo;
   }
 }

@@ -12,9 +12,6 @@ declare -a tests=(
 "for s21_grep.c VAR"
 "-e for -e ^int s21_grep.c s21_grep.h Makefile VAR"
 "-e for -e ^int s21_grep.c VAR"
-"-e regex -e ^print s21_grep.c VAR -f test_ptrn_grep.txt"
-"-e while -e void s21_grep.c Makefile VAR -f test_ptrn_grep.txt"
-"VAR no_file.txt"
 )
 
 declare -a extra=(

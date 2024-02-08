@@ -1,4 +1,3 @@
-// Ф-я добавляет str2 в конец str1 (конкатенация)
 char *s21_strcat(char *str1, const char *str2) {
     int s1 = s21_strlen(str1);
     int s2 = s21_strlen(str2);

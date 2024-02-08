@@ -13,6 +13,7 @@ clang:
 	clang-format -i *.?
 
 test:
+	sh test_func_grep.sh
 	python3 test.py
 
 clean:

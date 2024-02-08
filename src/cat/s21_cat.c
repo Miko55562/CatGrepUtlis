@@ -13,8 +13,8 @@ int main(int argc, char **argv) {
     for (; optind < argc; optind++) {
       fptr = fopen(argv[optind], "r");
       if (fptr == NULL) {
-        printf("Cannot open file \n");
-        exit(0);
+        perror(argv[optind]);
+        exit(1);
       }
 
       cook_cat(&settings, fptr);
@@ -27,8 +27,7 @@ int main(int argc, char **argv) {
 }
 
 void parser(int argc, char **argv, options *settings) {
-  while (1) {
-    static struct option long_options[] = {
+  static struct option long_options[] = {
         {"show-ends", no_argument, 0, 'e'},
         {"number-nonblank", no_argument, 0, 'b'},
         {"number", no_argument, 0, 'n'},
@@ -38,9 +37,11 @@ void parser(int argc, char **argv, options *settings) {
         {"E", no_argument, 0, 'E'},
         {"T", no_argument, 0, 'T'}};
 
+  while (1) {
+    
     int option_index = 0;
 
-    char c = getopt_long(argc, argv, "benstuv", long_options, &option_index);
+    char c = getopt_long(argc, argv, "benstv", long_options, &option_index);
 
     if (c == -1) break;
 
@@ -135,5 +136,6 @@ void cook_cat(options *settings, FILE *fptr) {
     if (emptyLine == 0) printf("%c", sym);
   }
   if (counterS > 1) printf("\n");
+
   fclose(fptr);
 }

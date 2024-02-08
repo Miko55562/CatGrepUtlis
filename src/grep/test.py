@@ -1,7 +1,5 @@
 import os
 from colorama import init, Fore, Back, Style
-import random
-import time
 from itertools import chain, combinations
 
 def all_subsets(ss):
@@ -23,9 +21,7 @@ FLAGS = [
 ]
 
 PATERNS = ["grep", "he",  "h.", ".p", "."]
-# PATERNS = ["grep", "h.", ".", ".p", "Father"]
 
-# TEST_FILES = ["test.txt", "test2.txt", "test3.txt"]
 TEST_FILES = ["test.txt", "test2.txt", "test3.txt", "*.txt"]
 
 

@@ -13,7 +13,7 @@ typedef struct {
   char *pattern;
   int regex_flag;
   int too_files;
-  int mal;
+  int dot;
 } options;
 
 void parser(int argc, char **argv, options *settings);
