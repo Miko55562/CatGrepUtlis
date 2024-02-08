@@ -1,16 +1,13 @@
 CC = gcc
 CFLAGS = -Wall -Werror -Wextra
 
-rebuild: clean clang build test
+rebuild: clean s21_grep test
 
 all:
 	rebuild
 
-build:
+s21_grep:
 	$(CC) $(CFLAGS) s21_grep.c -o s21_grep
-
-clang:
-	clang-format -i *.?
 
 test:
 	sh test_func_grep.sh
